@@ -1,3 +1,16 @@
 .config/
 new_liked/
 new_liked.json
+
+# Playwright
+node_modules/
+/test-results/
+/playwright-report/
+/blob-report/
+/playwright/.cache/
+playwright.config.js
+tests-examples
+tests
+package.json
+package-lock.json
+check-tiktok.py
