@@ -1,4 +1,4 @@
-import sys, re, json, shutil, os, webbrowser
+import sys, re, json, shutil, os, subprocess
 
 # Assign values from input arguments
 HTML = str(sys.argv[1])	# The HTML file of the TikTok liked videos page
@@ -33,7 +33,7 @@ for m in re.finditer(regex, lines):
 	
 	# If you haven't already tagged this piece of media, play it in the browser and tag it
 	if MEDIA_ID not in already_liked_ids:
-		webbrowser.open(MEDIA_URL, 1 if firstFlag else 0)
+		subprocess.Popen(['xdg-open', MEDIA_URL], stderr=subprocess.DEVNULL)
 		tags = input("Comma-Separated Tags: " if firstFlag else "Tags: ")
 		firstFlag = False
 		new_liked.append({
