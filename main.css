@@ -25,6 +25,15 @@ a {
 	text-align: center;
 }
 
+.down-separator {
+	width: 100%;
+	text-align: center;
+	border-top: 1px solid #888;
+	padding-top: 6px;
+	color: #888;
+	font-size: 0.85em;
+}
+
 @media (prefers-color-scheme: dark) {
 	body {
 		background-color: black;

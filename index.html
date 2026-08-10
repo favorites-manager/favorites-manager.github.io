@@ -18,16 +18,19 @@
 		<main>
 			<p v-if="searchInput && filteredMedia.length==0">No results found</p>
 			<p v-else-if="filteredMedia.length==0">Type comma-separated tags into the search bar to see matching videos here</p>
-			<a v-for="media in filteredMedia" :href="media.url ? media.url : `liked/${media.id}`" target="_blank">
-				<img v-if="media.platform==='tiktok'" class="item" :src="`liked/${media.id}.jpg`" :title="media.tags.join()">
-				<img v-else-if="media.platform==='twitter'" class="item" :src="`liked/${media.id}`" :title="media.tags.join()">
-				<img v-else-if="media.platform==='reddit' && media.type==='img'" class="item" :src="`liked/${media.id}`" :title="media.tags.join()">
-				<video v-else-if="media.platform==='reddit' && media.type==='video'" class="item">
-					<source :src="`liked/${media.id}`" class="item":type="`video/${media.extension}`">
-				</video>
-				<img v-else-if="media.platform==='generic'" class="item" :src="media.img" :title="media.tags.join()">
-				<img v-else class="item" src="error.jpg">
-			</a>
+			<template v-for="media in filteredMedia">
+				<div v-if="media.separator" class="down-separator">&#9660; down</div>
+				<a v-else :href="media.url ? media.url : `liked/${media.id}`" target="_blank">
+					<img v-if="media.platform==='tiktok'" class="item" :src="`liked/${media.id}.jpg`" :title="media.tags.join()">
+					<img v-else-if="media.platform==='twitter'" class="item" :src="`liked/${media.id}`" :title="media.tags.join()">
+					<img v-else-if="media.platform==='reddit' && media.type==='img'" class="item" :src="`liked/${media.id}`" :title="media.tags.join()">
+					<video v-else-if="media.platform==='reddit' && media.type==='video'" class="item">
+						<source :src="`liked/${media.id}`" class="item":type="`video/${media.extension}`">
+					</video>
+					<img v-else-if="media.platform==='generic'" class="item" :src="media.img" :title="media.tags.join()">
+					<img v-else class="item" src="error.jpg">
+				</a>
+			</template>
 			<div v-if="searchInput.includes(',')" class="item">
 				<input type="checkbox" id="more" name="more" v-model="displayPartialMatches"><br>
 				<label for="more">Display Partial Matches</label>
@@ -111,7 +114,10 @@
 								return b[0] - a[0]
 							})
 							let sortedScoresIndices = indexedScores.map(item => item[1])
-							return sortedScoresIndices.map(index => selectedMedia[index])
+							const sorted = sortedScoresIndices.map(index => selectedMedia[index])
+							const firstDownIdx = sorted.findIndex(m => m.down)
+							if (firstDownIdx > 0) sorted.splice(firstDownIdx, 0, { separator: true })
+							return sorted
 						}
 						return []
 					}
