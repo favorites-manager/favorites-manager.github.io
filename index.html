@@ -32,6 +32,10 @@
 				<input type="checkbox" id="more" name="more" v-model="displayPartialMatches"><br>
 				<label for="more">Display Partial Matches</label>
 			</div>
+			<div v-if="searchInput" class="item">
+				<input type="checkbox" id="showDown" name="showDown" v-model="showDown"><br>
+				<label for="showDown">Show Down Content</label>
+			</div>
 		</main>
 
 		<script>
@@ -50,6 +54,7 @@
 						searchInput: '',
 						likedMedia: [],
 						displayPartialMatches: false,
+						showDown: false,
 					}
 				},
 				mounted() {
@@ -75,6 +80,9 @@
 								// For each liked media
 								for (let media of this.likedMedia) {
 
+									// Skip down items unless showDown is enabled
+									if (!this.showDown && media.down) continue
+
 									// Count the number of associated tags that match search terms
 									let numMatches = 0
 									for (let keyword of searchWords) {
@@ -94,9 +102,14 @@
 								}
 							}
 
-							// Sort the selected media using their scores
+							// Sort the selected media using their scores, down items last
 							let indexedScores = scores.map((value, index) => [value, index])
-							indexedScores.sort((a, b) => b[0] - a[0])
+							indexedScores.sort((a, b) => {
+								const aDown = selectedMedia[a[1]].down ? 1 : 0
+								const bDown = selectedMedia[b[1]].down ? 1 : 0
+								if (aDown !== bDown) return aDown - bDown
+								return b[0] - a[0]
+							})
 							let sortedScoresIndices = indexedScores.map(item => item[1])
 							return sortedScoresIndices.map(index => selectedMedia[index])
 						}

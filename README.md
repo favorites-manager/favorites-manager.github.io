@@ -24,7 +24,12 @@ npx playwright test --config=playwright.tiktok.config.js
 LIMIT=100 npx playwright test --config=playwright.tiktok.config.js
 ```
 
-**Re-run videos already marked down** (e.g. to see if they came back):
+**Re-run only down videos and untested videos** (skips already-tested non-down videos):
+```sh
+RECHECK_DOWN=true npx playwright test --config=playwright.tiktok.config.js
+```
+
+**Re-run all videos already marked down** (includes ones already in results):
 ```sh
 INCLUDE_DOWN=true npx playwright test --config=playwright.tiktok.config.js
 ```
