@@ -35,7 +35,7 @@
 				<input type="checkbox" id="more" name="more" v-model="displayPartialMatches"><br>
 				<label for="more">Display Partial Matches</label>
 			</div>
-			<div v-if="searchInput" class="item">
+			<div v-if="hasDownMatches" class="item">
 				<input type="checkbox" id="showDown" name="showDown" v-model="showDown"><br>
 				<label for="showDown">Show Down Content</label>
 			</div>
@@ -71,8 +71,8 @@
 					})
 				},
 				computed: {
-					// Filter all liked media using search input tags
-					filteredMedia() {
+					// All liked media matching the search input tags, down items last
+					matchingMedia() {
 						let selectedMedia = []
 						let scores = []
 						let searchWords = this.searchInput.split(',').map(word => word.toLowerCase().trim())
@@ -82,9 +82,6 @@
 								
 								// For each liked media
 								for (let media of this.likedMedia) {
-
-									// Skip down items unless showDown is enabled
-									if (!this.showDown && media.down) continue
 
 									// Count the number of associated tags that match search terms
 									let numMatches = 0
@@ -114,12 +111,21 @@
 								return b[0] - a[0]
 							})
 							let sortedScoresIndices = indexedScores.map(item => item[1])
-							const sorted = sortedScoresIndices.map(index => selectedMedia[index])
-							const firstDownIdx = sorted.findIndex(m => m.down)
-							if (firstDownIdx > 0) sorted.splice(firstDownIdx, 0, { separator: true })
-							return sorted
+							return sortedScoresIndices.map(index => selectedMedia[index])
 						}
 						return []
+					},
+					// Whether the current search matches any down items
+					hasDownMatches() {
+						return this.matchingMedia.some(media => media.down)
+					},
+					// Matching media to display, hiding down items unless showDown is enabled
+					filteredMedia() {
+						if (!this.showDown) return this.matchingMedia.filter(media => !media.down)
+						const media = [...this.matchingMedia]
+						const firstDownIdx = media.findIndex(m => m.down)
+						if (firstDownIdx > 0) media.splice(firstDownIdx, 0, { separator: true })
+						return media
 					}
 				}
 			}).mount('#body')
