@@ -26,7 +26,7 @@ os.makedirs(NEW_THUMBNAILS_DIR, exist_ok=True)
 regex = r'<a href="(https://www.tiktok.com/@[^"]+?/video/\d+?)".+?src="[^/]+?/([^/]+?\.jpeg)".+?</a>'
 firstFlag = True
 new_liked = []
-for m in re.finditer(regex, lines):
+for m in reversed(list(re.finditer(regex, lines))):
 	MEDIA_URL = m.group(1)	# e.g. https://www.tiktok.com/@favorites-manager/video/3141592653589790288
 	MEDIA_THUMBNAIL = m.group(2)	# e.g. o07feIsQnhmOhEKlgDbpA7AkF8RTyIGIlSejf8~tplv-photomode-zoomc.jpeg
 	MEDIA_ID = MEDIA_URL.split('/')[-1]	# e.g. 3141592653589790288
